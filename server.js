@@ -1,15 +1,20 @@
 import express from "express";
+import crypto from "node:crypto";
 
 const port = Number(process.env.PORT) || 3000;
 const production = process.env.NODE_ENV === "production";
 
 async function buildApp() {
-  const missing = ["DATABASE_URL", "SESSION_SECRET"].filter((k) => !process.env[k]);
-  if (missing.length) throw new Error("Secret belum diisi: " + missing.join(", "));
-  if (process.env.SESSION_SECRET.length < 32) throw new Error("SESSION_SECRET minimal 32 karakter");
+  if (!process.env.DATABASE_URL) throw new Error("Secret belum diisi: DATABASE_URL");
+  let secret = process.env.SESSION_SECRET;
+  if (!secret) {
+    // Cadangan: turunkan kunci login dari DATABASE_URL. Disarankan tetap mengisi SESSION_SECRET sendiri.
+    secret = crypto.createHash("sha256").update("ipd-session-v1:" + process.env.DATABASE_URL).digest("hex");
+    console.warn("PERINGATAN: SESSION_SECRET kosong, memakai kunci turunan dari DATABASE_URL.");
+  } else if (secret.length < 32) throw new Error("SESSION_SECRET minimal 32 karakter");
   const { createApp } = await import("./app.js");
   const { createDb } = await import("./db.js");
-  return createApp(createDb(process.env.DATABASE_URL), { secret: process.env.SESSION_SECRET, production });
+  return createApp(createDb(process.env.DATABASE_URL), { secret, production });
 }
 
 // Bila konfigurasi/modul bermasalah, server tetap hidup dan menampilkan penyebabnya
