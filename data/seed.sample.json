@@ -1,0 +1,107 @@
+{
+ "ros": {
+  "ops": [
+   "OPERATOR A",
+   "OPERATOR B"
+  ],
+  "months": [
+   {
+    "y": 2026,
+    "m": 11,
+    "rows": {
+     "OPERATOR A": [
+      "S1",
+      "S1",
+      "S1",
+      "S1",
+      "S1",
+      "S1",
+      "S1",
+      "S1",
+      "S1",
+      "S1",
+      "I",
+      "I",
+      "I",
+      "I",
+      "I",
+      "E",
+      "E",
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "S2"
+     ],
+     "OPERATOR B": [
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "S2",
+      "E",
+      "E",
+      "E",
+      "S1",
+      "S1",
+      "S1",
+      "S1",
+      "S1",
+      "S1",
+      "S1",
+      "S1",
+      "S1",
+      "S1",
+      "S1",
+      "S1",
+      "S1"
+     ]
+    }
+   }
+  ]
+ },
+ "sim": [
+  {
+   "nama": "CONTOH SATU",
+   "nrp": "KPP-KT00001",
+   "jab": "MEKANIK",
+   "unit": [
+    "G460",
+    "WT"
+   ],
+   "status": "Belum test",
+   "cat": "",
+   "mirip": ""
+  },
+  {
+   "nama": "CONTOH DUA",
+   "nrp": "KPP-KT00002",
+   "jab": "MEKANIK",
+   "unit": [
+    "FT"
+   ],
+   "status": "Belum ada keterangan",
+   "cat": "contoh catatan",
+   "mirip": ""
+  }
+ ]
+}

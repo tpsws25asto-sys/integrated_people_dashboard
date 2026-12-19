@@ -1,0 +1,28 @@
+{
+  "name": "integrated-people-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Integrated People Dashboard - KPP Mining (kesehatan karyawan, roster forklift & merlo, pengajuan SIMPER)",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --env-file-if-exists=.env server.js",
+    "db:init": "node --env-file-if-exists=.env scripts/init-db.js",
+    "db:demo": "node --env-file-if-exists=.env scripts/init-db.js --demo",
+    "user:add": "node --env-file-if-exists=.env scripts/add-user.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "bcryptjs": "^2.4.3",
+    "express": "^4.22.3"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "jsdom": "^31.3.0",
+    "pg": "^8.23.1"
+  }
+}
