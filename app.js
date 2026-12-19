@@ -80,6 +80,10 @@ export function createApp(db, { secret, production = false, publicDir } = {}) {
 
   const fails = new Map();
   const dummy = bcrypt.hashSync("dummy-password", 10);
+  app.get("/api/health", wrap(async (req, res) => {
+    try { await q("SELECT 1 AS ok"); res.json({ ok: true, db: true, node: process.version }); }
+    catch (e) { res.status(503).json({ ok: false, db: false, error: String(e && e.message).slice(0, 200), node: process.version }); }
+  }));
   app.post("/api/login", wrap(async (req, res) => {
     const username = txt(req.body.username, "Username", { max: 60 }).toLowerCase();
     const key = req.ip + "|" + username, f = fails.get(key);

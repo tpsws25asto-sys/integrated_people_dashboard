@@ -1,12 +1,36 @@
-import { createApp } from "./app.js";
-import { createDb } from "./db.js";
+import express from "express";
 
-const url = process.env.DATABASE_URL;
-const secret = process.env.SESSION_SECRET;
-if (!url || !secret || secret.length < 32) {
-  console.error("DATABASE_URL dan SESSION_SECRET (minimal 32 karakter) wajib diisi. Lihat .env.example");
-  process.exit(1);
-}
-const app = createApp(createDb(url), { secret, production: process.env.NODE_ENV === "production" });
 const port = Number(process.env.PORT) || 3000;
-app.listen(port, () => console.log(`Integrated People Dashboard berjalan di port ${port}`));
+const production = process.env.NODE_ENV === "production";
+
+async function buildApp() {
+  const missing = ["DATABASE_URL", "SESSION_SECRET"].filter((k) => !process.env[k]);
+  if (missing.length) throw new Error("Secret belum diisi: " + missing.join(", "));
+  if (process.env.SESSION_SECRET.length < 32) throw new Error("SESSION_SECRET minimal 32 karakter");
+  const { createApp } = await import("./app.js");
+  const { createDb } = await import("./db.js");
+  return createApp(createDb(process.env.DATABASE_URL), { secret: process.env.SESSION_SECRET, production });
+}
+
+// Bila konfigurasi/modul bermasalah, server tetap hidup dan menampilkan penyebabnya
+// (buka /api/health) alih-alih "Error 500" tanpa keterangan.
+function diagnosticApp(err) {
+  console.error("GAGAL START:", err);
+  const info = () => ({
+    ok: false,
+    error: String(err && err.message || err).slice(0, 300),
+    node: process.version,
+    env: { DATABASE_URL: !!process.env.DATABASE_URL, SESSION_SECRET: !!process.env.SESSION_SECRET, NODE_ENV: process.env.NODE_ENV || null, PORT: process.env.PORT || null },
+  });
+  const app = express();
+  app.get("/api/health", (req, res) => res.status(503).json(info()));
+  app.use((req, res) => res.status(503).type("text").send("Aplikasi belum siap: " + info().error + "\nDetail: /api/health"));
+  return app;
+}
+
+process.on("unhandledRejection", (e) => console.error("unhandledRejection:", e));
+process.on("uncaughtException", (e) => console.error("uncaughtException:", e));
+
+let app;
+try { app = await buildApp(); } catch (e) { app = diagnosticApp(e); }
+app.listen(port, "0.0.0.0", () => console.log(`Integrated People Dashboard berjalan di port ${port}`));

@@ -58,6 +58,13 @@ wasmer deploy                    # deploy ulang agar secret terbaca
 Secret juga bisa diisi lewat dashboard Wasmer (App → Settings → Secrets).
 Cek halaman utama, login, lalu coba ubah satu data.
 
+## Jika muncul "Error 500" di Wasmer
+1. Buka `https://<app-anda>.wasmer.app/api/health`. Server sengaja tetap hidup saat konfigurasi salah dan menampilkan penyebabnya
+   (mis. `Secret belum diisi: DATABASE_URL`, atau `db:false` + pesan koneksi Neon).
+2. Lihat log: `wasmer app logs <nama-app>`.
+3. Pastikan secret sudah dibuat **dan app di-deploy ulang**: `wasmer app secrets list`, lalu `wasmer deploy`.
+4. Pastikan `DATABASE_URL` berakhiran `?sslmode=require` dan `npm run db:init` sudah dijalankan (tabel ada).
+
 ## Keamanan
 - Data kesehatan + NRP = data pribadi: pakai HTTPS (otomatis di Wasmer), password kuat, role `viewer` untuk yang hanya melihat.
 - Cookie login `HttpOnly`, `SameSite=Lax`, `Secure` saat `NODE_ENV=production`; login dibatasi 5 percobaan/10 menit.

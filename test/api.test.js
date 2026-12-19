@@ -30,6 +30,12 @@ test.before(async () => {
 });
 test.after(async () => { server.close(); await pg.close(); });
 
+test("health check tanpa login", async () => {
+  const r = await call("GET", "/api/health");
+  assert.equal(r.status, 200);
+  assert.equal(r.body.db, true);
+});
+
 test("login: wajib, salah ditolak, benar berhasil", async () => {
   assert.equal((await call("GET", "/api/data")).status, 401);
   assert.equal((await call("POST", "/api/login", { username: "admin", password: "salah" })).status, 401);
